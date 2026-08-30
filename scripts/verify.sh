@@ -177,6 +177,17 @@ r=$(body GET "/bills/$B1")
 eq "3.3 replay did not double-charge" "12.50" "$(echo "$r" | jget 'd["subtotals"]["USD"]["display"]')"
 eq "3.3 replay added no line item"    "2"     "$(echo "$r" | jget 'd["line_item_count"]')"
 
+# an idempotency key reused with DIFFERENT parameters must be refused, not
+# silently replayed — replaying would drop the charge the caller asked for
+eq "3.3 key reused with different parameters -> 409" "409" \
+   "$(code POST "/bills/$B1/line-items" '{"description":"DIFFERENT charge","amount_minor":9999,"currency":"GEL","idempotency_key":"item-1"}')"
+r=$(body GET "/bills/$B1")
+eq "3.3 the refused charge did not accrue" "12.50" "$(echo "$r" | jget 'd["subtotals"]["USD"]["display"]')"
+# GEL already has a legitimate subtotal from 3.2; the point is that the refused
+# 99.99 GEL charge did not move it.
+eq "3.3 and did not move the GEL subtotal"  "100.00" "$(echo "$r" | jget 'd["subtotals"]["GEL"]["display"]')"
+eq "3.3 line item count unchanged"          "2"      "$(echo "$r" | jget 'd["line_item_count"]')"
+
 # sub-cent accrual
 body POST "/bills/$B1/line-items" \
    '{"description":"one tetri","amount_minor":1,"currency":"GEL"}' >/dev/null

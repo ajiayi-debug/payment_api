@@ -25,8 +25,9 @@ const (
 // codes — so the workflow decides *why* a write was refused and the transport
 // layer only decides how to spell it.
 const (
-	errTypeBillClosed      = "BillClosed"
-	errTypeInvalidLineItem = "InvalidLineItem"
+	errTypeBillClosed       = "BillClosed"
+	errTypeInvalidLineItem  = "InvalidLineItem"
+	errTypeIdempotencyReuse = "IdempotencyKeyReused"
 )
 
 // StartBillInput is the workflow argument, supplied when the fee period opens.
@@ -42,6 +43,9 @@ type AddLineItemInput struct {
 	Description string   `json:"description"`
 	AmountMinor int64    `json:"amount_minor"`
 	Currency    Currency `json:"currency"`
+	// IdempotencyKey is the caller's key, carried into the workflow so a reuse
+	// with different parameters can be detected and refused.
+	IdempotencyKey string `json:"idempotency_key,omitempty"`
 }
 
 // AddLineItemResult returns the accepted item and the subtotal it landed in, so
@@ -76,6 +80,11 @@ type billState struct {
 	closeReason CloseReason
 	settlement  *Settlement
 
+	// seenKeys maps each idempotency key the bill has accepted to the
+	// fingerprint of the line item it accepted under that key, so the same key
+	// coming back with different parameters can be refused.
+	seenKeys map[string]string
+
 	// inFlight counts Update handlers that have been admitted but are still
 	// awaiting an Activity.
 	inFlight int
@@ -87,7 +96,11 @@ type billState struct {
 // completes when the bill closes — either because a close was requested or
 // because the period elapsed.
 func BillWorkflow(ctx workflow.Context, in StartBillInput) (BillState, error) {
-	state := &billState{input: in, subtotals: map[string]int64{}}
+	state := &billState{
+		input:     in,
+		subtotals: map[string]int64{},
+		seenKeys:  map[string]string{},
+	}
 	log := workflow.GetLogger(ctx)
 
 	// Read-only view of the bill. Serving this from workflow memory is why
@@ -192,6 +205,24 @@ func (s *billState) validateAddLineItem(in AddLineItemInput) error {
 			fmt.Sprintf("unsupported currency %q, expected USD or GEL", in.Currency),
 			errTypeInvalidLineItem)
 	}
+
+	// An idempotency key promises "this is the same request as before". If the
+	// parameters differ, that promise is false and the caller has a bug —
+	// refuse rather than pick one of the two charges.
+	//
+	// A key reused with *identical* parameters never reaches here: it produces
+	// the same Update ID, so Temporal replays the original result without
+	// involving the workflow at all. Only a genuine mismatch gets this far.
+	if in.IdempotencyKey != "" {
+		want := lineItemFingerprint(in.Description, in.AmountMinor, in.Currency)
+		if got, seen := s.seenKeys[in.IdempotencyKey]; seen && got != want {
+			return temporal.NewApplicationError(
+				fmt.Sprintf("idempotency key %q was already used on bill %s with different "+
+					"parameters; use a new key for a different charge",
+					in.IdempotencyKey, s.input.BillID),
+				errTypeIdempotencyReuse)
+		}
+	}
 	return nil
 }
 
@@ -213,6 +244,9 @@ func (s *billState) addLineItem(ctx workflow.Context, in AddLineItemInput) (AddL
 
 	s.lineItems = append(s.lineItems, item)
 	s.subtotals[cur] += in.AmountMinor
+	if in.IdempotencyKey != "" {
+		s.seenKeys[in.IdempotencyKey] = lineItemFingerprint(in.Description, in.AmountMinor, in.Currency)
+	}
 
 	return AddLineItemResult{
 		LineItem:  item,

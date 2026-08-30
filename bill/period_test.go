@@ -2,11 +2,13 @@ package bill
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 	"time"
 
 	"encore.dev/beta/errs"
 	"github.com/stretchr/testify/require"
+	"go.temporal.io/sdk/temporal"
 )
 
 // TestResolvePeriodEnd covers the rule that a bill cannot be opened without a
@@ -148,4 +150,76 @@ func TestBillViewExposesOneMoneyRepresentation(t *testing.T) {
 	require.Contains(t, got, "subtotals")
 	// An open bill carries no settlement, so it exposes no micro figures at all.
 	require.NotContains(t, got, "settlement")
+}
+
+// TestLineItemFingerprint pins that the digest reacts to every field that
+// changes what a line item charges, and to nothing else.
+func TestLineItemFingerprint(t *testing.T) {
+	base := lineItemFingerprint("API calls", 1250, USD)
+
+	require.Equal(t, base, lineItemFingerprint("API calls", 1250, USD),
+		"same parameters must produce the same fingerprint")
+	require.NotEqual(t, base, lineItemFingerprint("API calls", 1251, USD), "amount ignored")
+	require.NotEqual(t, base, lineItemFingerprint("API calls", 1250, GEL), "currency ignored")
+	require.NotEqual(t, base, lineItemFingerprint("Wire fee", 1250, USD), "description ignored")
+
+	// The separator must stop adjacent fields running together, or
+	// ("AB", 1) and ("A", 0xB1) style collisions become possible.
+	require.NotEqual(t,
+		lineItemFingerprint("a", 12, USD),
+		lineItemFingerprint("a1", 2, USD),
+		"field boundaries must be unambiguous")
+}
+
+// TestValidateAddLineItemIdempotency covers the rule that an idempotency key
+// reused with different parameters is refused rather than silently replaying
+// the original charge.
+func TestValidateAddLineItemIdempotency(t *testing.T) {
+	newState := func() *billState {
+		return &billState{
+			input:     StartBillInput{BillID: "b1"},
+			subtotals: map[string]int64{},
+			seenKeys:  map[string]string{},
+		}
+	}
+	item := AddLineItemInput{
+		Description: "API calls", AmountMinor: 1250, Currency: USD, IdempotencyKey: "k1",
+	}
+
+	t.Run("first use of a key is accepted", func(t *testing.T) {
+		require.NoError(t, newState().validateAddLineItem(item))
+	})
+
+	t.Run("key reused with different parameters is refused", func(t *testing.T) {
+		s := newState()
+		s.seenKeys["k1"] = lineItemFingerprint(item.Description, item.AmountMinor, item.Currency)
+
+		changed := item
+		changed.AmountMinor = 5000
+		changed.Currency = GEL
+		changed.Description = "COMPLETELY DIFFERENT charge"
+
+		err := s.validateAddLineItem(changed)
+		require.Error(t, err, "a different charge under a used key must not be accepted")
+		var appErr *temporal.ApplicationError
+		require.True(t, errors.As(err, &appErr))
+		require.Equal(t, errTypeIdempotencyReuse, appErr.Type())
+	})
+
+	t.Run("a different key with the same parameters is accepted", func(t *testing.T) {
+		s := newState()
+		s.seenKeys["k1"] = lineItemFingerprint(item.Description, item.AmountMinor, item.Currency)
+		other := item
+		other.IdempotencyKey = "k2"
+		require.NoError(t, s.validateAddLineItem(other),
+			"two identical charges under different keys are both legitimate")
+	})
+
+	t.Run("no key means no idempotency check", func(t *testing.T) {
+		s := newState()
+		s.seenKeys["k1"] = "something-else"
+		unkeyed := item
+		unkeyed.IdempotencyKey = ""
+		require.NoError(t, s.validateAddLineItem(unkeyed))
+	})
 }

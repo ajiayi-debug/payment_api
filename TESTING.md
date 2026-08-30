@@ -309,6 +309,35 @@ print('items:', d['line_item_count'], '| USD:', d['subtotals']['USD']['display']
 
 **Expect** `items: 2 | USD: 12.50`.
 
+Now reuse the same key for a **different** charge:
+
+```bash
+curl -s -w '\n%{http_code}\n' -X POST $API/bills/bill-1/line-items \
+  -H 'Content-Type: application/json' \
+  -d '{"description":"DIFFERENT charge","amount_minor":9999,"currency":"GEL","idempotency_key":"item-1"}'
+```
+
+**Expect** `409` — *"idempotency key "item-1" was already used on bill bill-1 with
+different parameters"*.
+
+This is the distinction that matters. An idempotency key promises *"this is the
+same request as before"*. When the parameters differ that promise is false, so
+the service refuses instead of choosing between the two charges. Replaying the
+original would return `200` describing a charge the caller did not ask for,
+while the charge they did ask for was silently dropped — money disappearing
+behind a success response, the same failure shape as the conversion bug in
+[§3.4](#34-the-sub-cent-case--the-bug-this-design-exists-for).
+
+Confirm nothing landed:
+
+```bash
+curl -s "$API/bills/bill-1" | python3 -c "
+import sys,json; d=json.load(sys.stdin)
+print('items:', d['line_item_count'], '| subtotals:', {k:v['display'] for k,v in d['subtotals'].items()})"
+```
+
+**Expect** still 2 items and no GEL subtotal.
+
 ### 3.4 The sub-cent case — the bug this design exists for
 
 ```bash
@@ -896,7 +925,13 @@ Confirm both workers are polling:
 temporal task-queue describe --task-queue fees-bill-task-queue
 ```
 
-**Expect** two distinct identities for both `workflow` and `activity`.
+**Expect** *at least* two distinct identities for both `workflow` and
+`activity` — one per running instance.
+
+You may well see more. Temporal keeps a poller listed for roughly a minute after
+it stops, so a restart (§11 kills and restarts the API) leaves stale entries
+behind. Check the `LastAccessTime` column: anything more than a few seconds old
+is a ghost, not a live worker.
 
 Then either run the prepared harness:
 

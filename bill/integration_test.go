@@ -133,11 +133,14 @@ func (b testBill) add(t *testing.T, updateID, desc string, amount int64, cur Cur
 	t.Helper()
 	ctx := context.Background()
 
+	in := AddLineItemInput{
+		Description: desc, AmountMinor: amount, Currency: cur, IdempotencyKey: updateID,
+	}
 	handle, err := b.c.UpdateWorkflow(ctx, client.UpdateWorkflowOptions{
 		WorkflowID:   workflowIDFor(b.billID),
-		UpdateID:     updateID,
+		UpdateID:     updateIDFor(updateID, lineItemFingerprint(desc, amount, cur)),
 		UpdateName:   UpdateAddLineItem,
-		Args:         []any{AddLineItemInput{Description: desc, AmountMinor: amount, Currency: cur}},
+		Args:         []any{in},
 		WaitForStage: client.WorkflowUpdateStageCompleted,
 	})
 	if err != nil {
@@ -430,4 +433,36 @@ func TestIntegrationSubCentCarriesAcrossRealBills(t *testing.T) {
 	final, err := loadCustomer(ctx, customer)
 	require.NoError(t, err)
 	require.Equal(t, int64(1_112), final.RemainderMicrosUSD)
+}
+
+// TestIntegrationIdempotencyKeyReuseIsRefused is the end-to-end proof for the
+// defect this guard exists to prevent: before it, reusing a key with different
+// parameters returned HTTP 200 carrying the *original* charge, and the charge
+// the caller actually asked for was silently dropped.
+func TestIntegrationIdempotencyKeyReuseIsRefused(t *testing.T) {
+	b := startBill(t, time.Hour)
+
+	first, err := b.add(t, "same-key", "first charge", 1000, USD)
+	require.NoError(t, err)
+	require.Equal(t, int64(1000), first.Subtotal.Amount)
+
+	// An identical retry still replays, as it must.
+	retry, err := b.add(t, "same-key", "first charge", 1000, USD)
+	require.NoError(t, err)
+	require.Equal(t, first.Subtotal.Amount, retry.Subtotal.Amount)
+
+	// The same key with a different charge must be refused outright.
+	_, err = b.add(t, "same-key", "COMPLETELY DIFFERENT charge", 5000, GEL)
+	require.Error(t, err, "a different charge under a used key must not succeed")
+
+	var appErr *temporal.ApplicationError
+	require.True(t, errors.As(err, &appErr), "expected ApplicationError, got %T", err)
+	require.Equal(t, errTypeIdempotencyReuse, appErr.Type())
+
+	// And nothing landed: one item, the original amount, no GEL subtotal.
+	state := b.query(t)
+	require.Len(t, state.LineItems, 1)
+	require.Equal(t, int64(1000), state.Subtotals["USD"].Amount)
+	require.NotContains(t, state.Subtotals, "GEL",
+		"the refused charge must not have been accrued")
 }

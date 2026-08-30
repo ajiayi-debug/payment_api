@@ -294,7 +294,9 @@ type AddLineItemRequest struct {
 	// closed, never per line item.
 	Currency Currency `json:"currency"`
 	// IdempotencyKey is optional but recommended. Retrying with the same key
-	// returns the original result instead of charging the fee twice.
+	// and the same parameters returns the original result instead of charging
+	// the fee twice. Reusing a key with *different* parameters is refused with
+	// a 409 rather than silently replaying the first charge.
 	IdempotencyKey string `json:"idempotency_key"`
 }
 
@@ -302,9 +304,14 @@ type AddLineItemRequest struct {
 //
 //encore:api public method=POST path=/bills/:billID/line-items
 func (s *Service) AddLineItem(ctx context.Context, billID string, req *AddLineItemRequest) (*AddLineItemResult, error) {
-	updateID := req.IdempotencyKey
-	if updateID == "" {
-		updateID = uuid.NewString()
+	// The Update ID carries the payload fingerprint alongside the caller's key.
+	// An identical retry therefore lands on the same ID and Temporal replays
+	// the original result; a key reused with different parameters lands on a
+	// different ID, reaches the workflow, and is refused there.
+	updateID := uuid.NewString()
+	if req.IdempotencyKey != "" {
+		updateID = updateIDFor(req.IdempotencyKey,
+			lineItemFingerprint(req.Description, req.AmountMinor, req.Currency))
 	}
 
 	handle, err := s.temporal.UpdateWorkflow(ctx, client.UpdateWorkflowOptions{
@@ -312,9 +319,10 @@ func (s *Service) AddLineItem(ctx context.Context, billID string, req *AddLineIt
 		UpdateID:   updateID,
 		UpdateName: UpdateAddLineItem,
 		Args: []any{AddLineItemInput{
-			Description: req.Description,
-			AmountMinor: req.AmountMinor,
-			Currency:    req.Currency,
+			Description:    req.Description,
+			AmountMinor:    req.AmountMinor,
+			Currency:       req.Currency,
+			IdempotencyKey: req.IdempotencyKey,
 		}},
 		// Block until the update has actually been applied, so the HTTP
 		// response reflects committed state rather than an accepted intent.
@@ -637,6 +645,9 @@ func (s *Service) mapWorkflowErr(ctx context.Context, billID string, err error) 
 			return &errs.Error{Code: errs.Aborted, Message: appErr.Message()}
 		case errTypeInvalidLineItem:
 			return &errs.Error{Code: errs.InvalidArgument, Message: appErr.Message()}
+		case errTypeIdempotencyReuse:
+			// 409: the request conflicts with an earlier use of the same key.
+			return &errs.Error{Code: errs.Aborted, Message: appErr.Message()}
 		case errTypeRateUnavailable:
 			return &errs.Error{
 				Code:    errs.Unavailable,

@@ -486,9 +486,18 @@ to confirm what actually landed — they are echoed back in the currency you sen
 
 ### Idempotency
 
-`POST /bills/:id/line-items` accepts an `idempotency_key`, used as the Temporal
-Update ID — so Temporal itself deduplicates, and a retry returns the original
-result rather than charging the fee twice.
+`POST /bills/:id/line-items` accepts an `idempotency_key`. The Temporal Update
+ID is the key **plus a fingerprint of the charge**, so Temporal itself
+deduplicates and a retry returns the original result rather than charging the
+fee twice.
+
+Folding the payload into the ID is what makes a *mismatched* retry safe. Keyed
+on the client's key alone, reusing a key with different parameters would replay
+the first result: `200`, a body describing a charge the caller never asked for,
+and the charge they did ask for silently dropped. With the fingerprint in the
+ID, a mismatch arrives as a genuinely new Update and the workflow refuses it
+with `409` — the same key with different parameters is a client bug, and the
+service will not guess which of the two charges was meant.
 
 `POST /bills/:id/close` accepts one too. Without a key, closing an
 already-settled bill is a `409`; with a key, a retried close returns the original
@@ -507,7 +516,7 @@ asked. `scripts/race.sh` asserts exactly that.
 |---|---|
 | `400` | Bad currency, non-positive amount, missing description, missing `customer_id`, missing or invalid fee period |
 | `404` | Unknown bill or customer |
-| `409` | Bill already exists; line item on a closed bill; close after settlement |
+| `409` | Bill already exists; line item on a closed bill; close after settlement; idempotency key reused with different parameters |
 | `503` | Temporal or the rate table unavailable |
 
 ---

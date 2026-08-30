@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img"><defs><marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#AFC0CE"/></marker><marker id="arrow-dur" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#74B2DE"/></marker><marker id="arrow-loss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#E2818A"/></marker><marker id="arrow-car" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#D8AC5C"/></marker></defs><rect x="0" y="0" width="900" height="480" fill="#0C161F"/>
+          
+
+          <!-- shared input -->
+          <rect fill="#1A2935" stroke="#294050" stroke-width="1.5" x="300" y="16" width="300" height="54" rx="3"/>
+          <text font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#DFE8EF" x="450" y="40" text-anchor="middle">100 line items × 1 tetri</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#8399AA" x="450" y="58" text-anchor="middle">identical input to both pipelines</text>
+
+          <line fill="none" stroke="#AFC0CE" stroke-width="1.5" x1="330" y1="70" x2="220" y2="104" marker-end="url(#arrow-ink)"/>
+          <line fill="none" stroke="#AFC0CE" stroke-width="1.5" x1="570" y1="70" x2="680" y2="104" marker-end="url(#arrow-ink)"/>
+
+          <!-- divider -->
+          <line x1="450" y1="96" x2="450" y2="464" stroke="var(--rule-soft)" stroke-width="1" stroke-dasharray="3 5"/>
+
+          <!-- ============ LEFT: before ============ -->
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="10" letter-spacing="1" fill="#E2818A" x="220" y="122" text-anchor="middle">Before — converted per line item</text>
+
+          <rect fill="#2E1A1C" stroke="#E2818A" stroke-width="1.5" x="70" y="140" width="300" height="66" rx="3"/>
+          <text font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#E2818A" x="220" y="167" text-anchor="middle">convert each · round each</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#E2818A" x="220" y="186" text-anchor="middle">100 conversions · 100 roundings</text>
+
+          <line fill="none" stroke="#E2818A" stroke-width="1.75" x1="220" y1="206" x2="220" y2="240" marker-end="url(#arrow-loss)"/>
+
+          <rect fill="#121F2A" stroke="#294050" stroke-width="1.5" x="70" y="240" width="300" height="66" rx="3"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#AFC0CE" x="220" y="266" text-anchor="middle">0.0037 USD each → round → 0 ¢</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#8399AA" x="220" y="286" text-anchor="middle">every single item truncates to nothing</text>
+
+          <line fill="none" stroke="#E2818A" stroke-width="1.75" x1="220" y1="306" x2="220" y2="340" marker-end="url(#arrow-loss)"/>
+
+          <rect fill="#2E1A1C" stroke="#E2818A" stroke-width="1.5" x="70" y="340" width="300" height="96" rx="3"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="19" font-weight="600" fill="#E2818A" x="220" y="378" text-anchor="middle">$0.00</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#E2818A" x="220" y="400" text-anchor="middle">100% of the charge lost</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#E2818A" x="220" y="419" text-anchor="middle">silently, with HTTP 200</text>
+
+          <!-- ============ RIGHT: after ============ -->
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="10" letter-spacing="1" fill="#74B2DE" x="680" y="122" text-anchor="middle">Now — per-currency ledger</text>
+
+          <rect fill="#14293A" stroke="#74B2DE" stroke-width="1.5" x="530" y="140" width="300" height="66" rx="3"/>
+          <text font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#74B2DE" x="680" y="167" text-anchor="middle">sum in GEL — exact</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#74B2DE" x="680" y="186" text-anchor="middle">0 conversions · integer addition</text>
+
+          <line fill="none" stroke="#74B2DE" stroke-width="1.75" x1="680" y1="206" x2="680" y2="240" marker-end="url(#arrow-dur)"/>
+
+          <rect fill="#121F2A" stroke="#294050" stroke-width="1.5" x="530" y="240" width="300" height="66" rx="3"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#AFC0CE" x="680" y="266" text-anchor="middle">100 tetri → convert once → 370 370 µUSD</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#8399AA" x="680" y="286" text-anchor="middle">the only conversion on the whole bill</text>
+
+          <line fill="none" stroke="#74B2DE" stroke-width="1.75" x1="680" y1="306" x2="680" y2="340" marker-end="url(#arrow-dur)"/>
+
+          <rect fill="#14293A" stroke="#74B2DE" stroke-width="1.5" x="530" y="340" width="300" height="96" rx="3"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="19" font-weight="600" fill="#74B2DE" x="680" y="378" text-anchor="middle">$0.37</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#74B2DE" x="680" y="400" text-anchor="middle">rounded once, at the end</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#D8AC5C" x="680" y="419" text-anchor="middle">+ 370 µUSD carried forward</text>
+
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#8399AA" x="450" y="466" text-anchor="middle">same input · same rate · same currencies</text>
+        </svg>

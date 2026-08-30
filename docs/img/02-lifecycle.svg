@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img"><defs><marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#AFC0CE"/></marker><marker id="arrow-dur" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#74B2DE"/></marker><marker id="arrow-loss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#E2818A"/></marker><marker id="arrow-car" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#D8AC5C"/></marker></defs><rect x="0" y="0" width="900" height="360" fill="#0C161F"/>
+          
+
+          <!-- start -->
+          <circle fill="#DFE8EF" cx="20" cy="170" r="6"/>
+          <line fill="none" stroke="#AFC0CE" stroke-width="1.5" x1="28" y1="170" x2="54" y2="170" marker-end="url(#arrow-ink)"/>
+
+          <!-- OPEN -->
+          <rect fill="#14293A" stroke="#74B2DE" stroke-width="1.5" x="60" y="138" width="180" height="64" rx="32"/>
+          <text font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#74B2DE" x="150" y="166" text-anchor="middle">OPEN</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#74B2DE" x="150" y="185" text-anchor="middle">accepts line items</text>
+
+          <path fill="none" stroke="#AFC0CE" stroke-width="1.5" d="M 104 138 C 104 78, 196 78, 196 138" marker-end="url(#arrow-ink)"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#AFC0CE" x="150" y="92" text-anchor="middle">addLineItem</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#8399AA" x="150" y="70" text-anchor="middle">subtotals[cur] += amount · no conversion</text>
+
+          <!-- SETTLING -->
+          <rect fill="#2C2517" stroke="#D8AC5C" stroke-width="1.5" x="340" y="138" width="200" height="64" rx="32"/>
+          <text font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#D8AC5C" x="440" y="164" text-anchor="middle">SETTLING</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#D8AC5C" x="440" y="183" text-anchor="middle">refuses line items</text>
+
+          <!-- OPEN -> SETTLING -->
+          <path fill="none" stroke="#AFC0CE" stroke-width="1.5" d="M 240 154 C 278 128, 300 128, 334 148" marker-end="url(#arrow-ink)"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#AFC0CE" x="288" y="122" text-anchor="middle">close requested</text>
+          <path fill="none" stroke="#74B2DE" stroke-width="1.75" d="M 240 188 C 278 216, 300 216, 334 194" marker-end="url(#arrow-dur)"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#74B2DE" x="288" y="234" text-anchor="middle">period elapsed</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#74B2DE" x="288" y="252" text-anchor="middle">durable timer</text>
+
+          <!-- SETTLING retry loop -->
+          <path fill="none" stroke="#E2818A" stroke-width="1.75" d="M 384 202 C 384 272, 496 272, 496 202" marker-end="url(#arrow-loss)"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#E2818A" x="440" y="292" text-anchor="middle">conversion or settlement failed</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#E2818A" x="440" y="310" text-anchor="middle">retryable — the bill is not stranded</text>
+
+          <!-- SETTLING -> CLOSED -->
+          <line fill="none" stroke="#AFC0CE" stroke-width="1.5" x1="540" y1="170" x2="644" y2="170" marker-end="url(#arrow-ink)"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#AFC0CE" x="592" y="152" text-anchor="middle">archived</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#8399AA" x="592" y="192" text-anchor="middle">then committed</text>
+
+          <!-- CLOSED -->
+          <rect fill="#121F2A" stroke="#294050" stroke-width="1.5" x="650" y="138" width="180" height="64" rx="32"/>
+          <text font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#DFE8EF" x="740" y="166" text-anchor="middle">CLOSED</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#8399AA" x="740" y="185" text-anchor="middle">workflow complete</text>
+
+          <path fill="none" stroke="#E2818A" stroke-width="1.75" d="M 694 138 C 694 78, 786 78, 786 138" marker-end="url(#arrow-loss)"/>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#E2818A" x="740" y="92" text-anchor="middle">addLineItem · close</text>
+          <text font-family="ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#E2818A" x="740" y="70" text-anchor="middle">rejected — HTTP 409</text>
+
+          <line fill="none" stroke="#AFC0CE" stroke-width="1.5" x1="830" y1="170" x2="856" y2="170" marker-end="url(#arrow-ink)"/>
+          <circle fill="#121F2A" stroke="#294050" stroke-width="1.5" cx="874" cy="170" r="9"/>
+          <circle fill="#DFE8EF" cx="874" cy="170" r="5"/>
+        </svg>

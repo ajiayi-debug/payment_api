@@ -1,0 +1,1026 @@
+<title>PaveBank Fees API</title>
+
+<style>
+  :root {
+    --paper:      #EFF2F5;
+    --surface:    #FBFCFD;
+    --surface-2:  #E4EAEF;
+    --ink:        #12212F;
+    --ink-soft:   #3D5162;
+    --muted:      #67798A;
+    --rule:       #C6D1DA;
+    --rule-soft:  #DCE4EA;
+    --durable:    #1F5C8B;
+    --loss:       #98303A;
+    --carry:      #8F6415;
+    --carry-bg:   #F3EAD6;
+    --loss-bg:    #F5E2E3;
+    --durable-bg: #DCE8F2;
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 68ch;
+    --step-0: 1rem;
+    --step-1: 1.1875rem;
+    --step-2: 1.4375rem;
+    --step-3: 1.875rem;
+    --step-4: 2.625rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0C161F;
+      --surface:    #121F2A;
+      --surface-2:  #1A2935;
+      --ink:        #DFE8EF;
+      --ink-soft:   #AFC0CE;
+      --muted:      #8399AA;
+      --rule:       #294050;
+      --rule-soft:  #1E313F;
+      --durable:    #74B2DE;
+      --loss:       #E2818A;
+      --carry:      #D8AC5C;
+      --carry-bg:   #2C2517;
+      --loss-bg:    #2E1A1C;
+      --durable-bg: #14293A;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #0C161F;
+    --surface:    #121F2A;
+    --surface-2:  #1A2935;
+    --ink:        #DFE8EF;
+    --ink-soft:   #AFC0CE;
+    --muted:      #8399AA;
+    --rule:       #294050;
+    --rule-soft:  #1E313F;
+    --durable:    #74B2DE;
+    --loss:       #E2818A;
+    --carry:      #D8AC5C;
+    --carry-bg:   #2C2517;
+    --loss-bg:    #2E1A1C;
+    --durable-bg: #14293A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1.1rem, 4vw, 3rem) 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 6vw, 5rem);
+  }
+
+  .measure { max-width: var(--measure); }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 1.75rem;
+  }
+
+  .kicker {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.25rem, 6vw, var(--step-4));
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .standfirst {
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 0;
+    max-width: 62ch;
+  }
+
+  .stack-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.7875rem;
+  }
+
+  .stack-facts span {
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.2rem 0.55rem;
+    color: var(--ink-soft);
+    background: var(--surface);
+  }
+
+  /* ---------- sections ---------- */
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.6rem;
+  }
+
+  .sec-head .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-family: var(--serif);
+    font-size: var(--step-2);
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  p { margin: 0; }
+
+  .prose {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: var(--measure);
+    color: var(--ink-soft);
+  }
+
+  .prose strong { color: var(--ink); font-weight: 620; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.875em;
+    background: var(--surface-2);
+    border-radius: 2px;
+    padding: 0.1em 0.35em;
+    color: var(--ink);
+  }
+
+  /* ---------- figures ---------- */
+
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .canvas {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+  }
+
+  .canvas svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+  }
+
+  figcaption {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 74ch;
+    border-left: 2px solid var(--rule);
+    padding-left: 0.85rem;
+  }
+
+  figcaption b { color: var(--ink-soft); font-weight: 600; }
+
+  /* svg type roles */
+  .t-box   { font-family: var(--sans); font-size: 13px; font-weight: 600; }
+  .t-sub   { font-family: var(--mono); font-size: 11px; }
+  .t-edge  { font-family: var(--mono); font-size: 11px; }
+  .t-tag   { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .t-num   { font-family: var(--mono); font-size: 19px; font-weight: 600; }
+
+  .fill-ink  { fill: var(--ink); }
+  .fill-soft { fill: var(--ink-soft); }
+  .fill-mute { fill: var(--muted); }
+  .fill-dur  { fill: var(--durable); }
+  .fill-loss { fill: var(--loss); }
+  .fill-car  { fill: var(--carry); }
+
+  .box       { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .box-fill  { fill: var(--surface-2); stroke: var(--rule); stroke-width: 1.5; }
+  .box-dur   { fill: var(--durable-bg); stroke: var(--durable); stroke-width: 1.5; }
+  .box-loss  { fill: var(--loss-bg); stroke: var(--loss); stroke-width: 1.5; }
+  .box-carry { fill: var(--carry-bg); stroke: var(--carry); stroke-width: 1.5; }
+  .box-ghost { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 5 4; }
+
+  .edge      { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; }
+  .edge-dur  { fill: none; stroke: var(--durable); stroke-width: 1.75; }
+  .edge-loss { fill: none; stroke: var(--loss); stroke-width: 1.75; }
+  .edge-car  { fill: none; stroke: var(--carry); stroke-width: 1.75; stroke-dasharray: 5 4; }
+
+  /* ---------- ledger table ---------- */
+
+  .ledger-wrap { overflow-x: auto; }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 560px;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  caption {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 0.6rem;
+  }
+
+  th, td {
+    padding: 0.5rem 0.85rem;
+    text-align: right;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  th:first-child, td:first-child { text-align: left; }
+
+  thead th {
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tr.crossing td { background: var(--carry-bg); }
+  td.hit { color: var(--carry); font-weight: 700; }
+
+  /* ---------- callout ---------- */
+
+  .note {
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--durable);
+    background: var(--surface);
+    border-radius: 2px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    max-width: 78ch;
+  }
+
+  .note.warn { border-left-color: var(--loss); }
+
+  .note h4 {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .note p { font-size: 0.9375rem; color: var(--ink-soft); }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 1rem;
+  }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.25rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+  }
+
+  a { color: var(--durable); }
+  a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--durable);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="page">
+
+  <header class="masthead">
+    <div class="kicker">Encore · Temporal · Postgres — architecture</div>
+    <h1>PaveBank Fees API</h1>
+    <p class="standfirst">
+      A bill is a long-running Temporal workflow that lives for one fee period.
+      Fees accrue against it while the period is open; when it closes, the
+      workflow computes the invoice and archives it. The interesting decisions
+      are all about where currency precision is won and lost.
+    </p>
+    <div class="stack-facts">
+      <span>Go</span>
+      <span>Encore</span>
+      <span>Temporal</span>
+      <span>Postgres</span>
+      <span>GEL · USD</span>
+      <span>docker compose</span>
+    </div>
+  </header>
+
+  <!-- ================= TOPOLOGY ================= -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Topology</span>
+      <h2>Three processes, five paths</h2>
+    </div>
+
+    <div class="prose">
+      <p>
+        Encore owns the process: it serves REST, provisions and migrates
+        Postgres, and hosts both the Temporal client and the worker in a single
+        Go binary. Temporal owns correctness over time — durable state, timers,
+        retries, and serialized updates.
+      </p>
+      <p>
+        The path worth tracing is the <strong>read</strong>. Asking what is on an
+        open bill right now is answered entirely from workflow memory, so it
+        never touches the database at all.
+      </p>
+    </div>
+
+    <figure>
+      <div class="canvas">
+        <svg viewBox="0 0 900 420" role="img"
+             aria-label="Topology diagram. A client sends HTTP to the Encore service, one Go binary containing the REST API and the Temporal worker. The REST API sends StartWorkflow and Update calls to Temporal, and separately sends Query getBill to Temporal with no database round trip. Temporal delivers workflow and activity tasks to the worker. The worker calls Postgres for rate lookups, remainder settlement and archiving. The REST API also reads Postgres directly for archive reads and display currency conversion.">
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+            </marker>
+          </defs>
+
+          <!-- Encore enclosure -->
+          <rect class="box-ghost" x="158" y="42" width="272" height="296" rx="4"/>
+          <text class="t-tag fill-mute" x="294" y="32" text-anchor="middle">Encore service — one Go binary</text>
+
+          <!-- Client -->
+          <rect class="box-fill" x="16" y="76" width="92" height="60" rx="3"/>
+          <text class="t-box fill-ink" x="62" y="105" text-anchor="middle">Client</text>
+          <text class="t-sub fill-mute" x="62" y="122" text-anchor="middle">curl / SDK</text>
+
+          <!-- REST API -->
+          <rect class="box" x="176" y="62" width="236" height="88" rx="3"/>
+          <text class="t-box fill-ink" x="294" y="92" text-anchor="middle">REST API</text>
+          <text class="t-sub fill-mute" x="294" y="111" text-anchor="middle">/bills · /customers</text>
+          <text class="t-sub fill-mute" x="294" y="128" text-anchor="middle">read-time projections</text>
+
+          <!-- Worker -->
+          <rect class="box" x="176" y="232" width="236" height="88" rx="3"/>
+          <text class="t-box fill-ink" x="294" y="262" text-anchor="middle">Temporal worker</text>
+          <text class="t-sub fill-mute" x="294" y="281" text-anchor="middle">BillWorkflow</text>
+          <text class="t-sub fill-mute" x="294" y="298" text-anchor="middle">3 activities</text>
+
+          <!-- Temporal -->
+          <rect class="box-dur" x="520" y="62" width="316" height="88" rx="3"/>
+          <text class="t-box fill-dur" x="678" y="92" text-anchor="middle">Temporal</text>
+          <text class="t-sub fill-dur" x="678" y="111" text-anchor="middle">one workflow per open bill</text>
+          <text class="t-sub fill-dur" x="678" y="128" text-anchor="middle">workflowID = "bill-" + billID</text>
+
+          <!-- Postgres -->
+          <rect class="box" x="520" y="232" width="316" height="88" rx="3"/>
+          <text class="t-box fill-ink" x="678" y="260" text-anchor="middle">Postgres</text>
+          <text class="t-sub fill-mute" x="678" y="279" text-anchor="middle">exchange_rate · customer</text>
+          <text class="t-sub fill-mute" x="678" y="296" text-anchor="middle">closed_bill</text>
+
+          <!-- 1. client -> rest -->
+          <line class="edge" x1="108" y1="106" x2="170" y2="106" marker-end="url(#a1)"/>
+          <text class="t-edge fill-mute" x="139" y="96" text-anchor="middle">HTTP</text>
+
+          <!-- 2. rest -> temporal (writes) -->
+          <line class="edge" x1="412" y1="90" x2="514" y2="90" marker-end="url(#a1)"/>
+          <text class="t-edge fill-soft" x="463" y="80" text-anchor="middle">Start · Update</text>
+
+          <!-- 3. rest -> temporal (query) : the highlighted read path -->
+          <line class="edge-dur" x1="412" y1="126" x2="514" y2="126" marker-end="url(#a1)"/>
+          <text class="t-edge fill-dur" x="463" y="145" text-anchor="middle">Query</text>
+
+          <!-- 4. temporal -> worker -->
+          <polyline class="edge" points="600,150 600,206 294,206 294,226" marker-end="url(#a1)"/>
+          <text class="t-edge fill-mute" x="447" y="199" text-anchor="middle">delivers tasks · worker polls queue</text>
+
+          <!-- 5. worker -> postgres -->
+          <line class="edge" x1="412" y1="276" x2="514" y2="276" marker-end="url(#a1)"/>
+          <text class="t-edge fill-soft" x="463" y="266" text-anchor="middle">Activities</text>
+
+          <!-- 6. rest -> postgres -->
+          <polyline class="edge" points="230,150 230,378 678,378 678,326" marker-end="url(#a1)"/>
+          <text class="t-edge fill-mute" x="454" y="396" text-anchor="middle">archive reads · display-currency FX</text>
+
+          <!-- annotation on the query path -->
+          <text class="t-sub fill-dur" x="463" y="163" text-anchor="middle">no database round-trip</text>
+        </svg>
+      </div>
+      <figcaption>
+        The five paths between the three processes. <b>Query</b> is drawn apart
+        from <b>Start · Update</b> because it is the one that never reaches
+        Postgres: an open bill's subtotals live only in workflow memory.
+        The database is read on the close path (rates, remainder, archive) and
+        for reporting — never to serve live bill state.
+      </figcaption>
+    </figure>
+
+    <div class="note">
+      <h4>Why an open bill is not mirrored to Postgres</h4>
+      <p>
+        A bill's state exists in exactly one place, and Temporal serializes every
+        Update against it. There is no read-modify-write on a database row, so
+        two concurrent line items cannot interleave and lose one another. Syncing
+        live state to Postgres would reintroduce precisely the race that using a
+        workflow removes.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= LIFECYCLE ================= -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Lifecycle</span>
+      <h2>Closed is terminal because the workflow ends</h2>
+    </div>
+
+    <div class="prose">
+      <p>
+        Requirement 4 — reject line items on a closed bill — is enforced by the
+        runtime rather than checked by a branch. Closing completes the workflow,
+        so there is nothing left to write to.
+      </p>
+      <p>
+        There is a third state between the two obvious ones. A close does real
+        work — convert per currency, settle the customer's remainder, archive —
+        and any of it can fail. <strong>Settling is its own state</strong>: the
+        door to new line items shuts the moment a close is admitted, so the
+        total cannot move underneath the settlement, but a failed attempt leaves
+        the bill retryable rather than stranded.
+      </p>
+    </div>
+
+    <figure>
+      <div class="canvas">
+        <svg viewBox="0 0 900 360" role="img"
+             aria-label="Bill lifecycle state machine with three states. StartWorkflow enters OPEN, where addLineItem loops back adding to the exact per-currency subtotal with no conversion. Two transitions lead to SETTLING: an explicit close request, and the fee period elapsing on a durable timer. SETTLING refuses new line items so the total cannot move, and a failed conversion or settlement loops back to SETTLING to be retried rather than stranding the bill. SETTLING reaches CLOSED only after the invoice is archived, and the workflow commits after the archive rather than before. In CLOSED, further line items and closes are rejected with HTTP 409, and the workflow is complete.">
+          <defs>
+            <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+            </marker>
+          </defs>
+
+          <!-- start -->
+          <circle class="fill-ink" cx="20" cy="170" r="6"/>
+          <line class="edge" x1="28" y1="170" x2="54" y2="170" marker-end="url(#a2)"/>
+
+          <!-- OPEN -->
+          <rect class="box-dur" x="60" y="138" width="180" height="64" rx="32"/>
+          <text class="t-box fill-dur" x="150" y="166" text-anchor="middle">OPEN</text>
+          <text class="t-sub fill-dur" x="150" y="185" text-anchor="middle">accepts line items</text>
+
+          <path class="edge" d="M 104 138 C 104 78, 196 78, 196 138" marker-end="url(#a2)"/>
+          <text class="t-edge fill-soft" x="150" y="92" text-anchor="middle">addLineItem</text>
+          <text class="t-sub fill-mute" x="150" y="70" text-anchor="middle">subtotals[cur] += amount · no conversion</text>
+
+          <!-- SETTLING -->
+          <rect class="box-carry" x="340" y="138" width="200" height="64" rx="32"/>
+          <text class="t-box fill-car" x="440" y="164" text-anchor="middle">SETTLING</text>
+          <text class="t-sub fill-car" x="440" y="183" text-anchor="middle">refuses line items</text>
+
+          <!-- OPEN -> SETTLING -->
+          <path class="edge" d="M 240 154 C 278 128, 300 128, 334 148" marker-end="url(#a2)"/>
+          <text class="t-edge fill-soft" x="288" y="122" text-anchor="middle">close requested</text>
+          <path class="edge-dur" d="M 240 188 C 278 216, 300 216, 334 194" marker-end="url(#a2)"/>
+          <text class="t-edge fill-dur" x="288" y="234" text-anchor="middle">period elapsed</text>
+          <text class="t-sub fill-dur" x="288" y="252" text-anchor="middle">durable timer</text>
+
+          <!-- SETTLING retry loop -->
+          <path class="edge-loss" d="M 384 202 C 384 272, 496 272, 496 202" marker-end="url(#a2)"/>
+          <text class="t-edge fill-loss" x="440" y="292" text-anchor="middle">conversion or settlement failed</text>
+          <text class="t-sub fill-loss" x="440" y="310" text-anchor="middle">retryable — the bill is not stranded</text>
+
+          <!-- SETTLING -> CLOSED -->
+          <line class="edge" x1="540" y1="170" x2="644" y2="170" marker-end="url(#a2)"/>
+          <text class="t-edge fill-soft" x="592" y="152" text-anchor="middle">archived</text>
+          <text class="t-sub fill-mute" x="592" y="192" text-anchor="middle">then committed</text>
+
+          <!-- CLOSED -->
+          <rect class="box" x="650" y="138" width="180" height="64" rx="32"/>
+          <text class="t-box fill-ink" x="740" y="166" text-anchor="middle">CLOSED</text>
+          <text class="t-sub fill-mute" x="740" y="185" text-anchor="middle">workflow complete</text>
+
+          <path class="edge-loss" d="M 694 138 C 694 78, 786 78, 786 138" marker-end="url(#a2)"/>
+          <text class="t-edge fill-loss" x="740" y="92" text-anchor="middle">addLineItem · close</text>
+          <text class="t-sub fill-loss" x="740" y="70" text-anchor="middle">rejected — HTTP 409</text>
+
+          <line class="edge" x1="830" y1="170" x2="856" y2="170" marker-end="url(#a2)"/>
+          <circle class="box" cx="874" cy="170" r="9"/>
+          <circle class="fill-ink" cx="874" cy="170" r="5"/>
+        </svg>
+      </div>
+      <figcaption>
+        Two ways in to <b>SETTLING</b>, both settling and archiving identically,
+        and only one way out. The red loop is the case worth designing for: a
+        close that fails part-way must leave the bill retryable, while still
+        refusing new line items so the retry settles exactly the figure the
+        failed attempt computed. The label on the final edge is an ordering
+        guarantee — the invoice reaches Postgres <b>before</b> the workflow
+        commits to being closed, so "the workflow completed" always implies
+        "the invoice was archived".
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ================= THE PRECISION BUG ================= -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Precision</span>
+      <h2>Where the money was going</h2>
+    </div>
+
+    <div class="prose">
+      <p>
+        An earlier version converted every line item to USD as it arrived and
+        summed the rounded results. One tetri is worth about
+        <code>$0.0037</code> — less than half a cent — so it rounded to
+        <code>$0.00</code> and contributed nothing. Every one of those items was
+        accepted with <code>HTTP 200</code>.
+      </p>
+      <p>
+        The fix was not more decimal places; that only moves the truncation
+        threshold. <strong>Precision can only be lost at a conversion</strong>,
+        so the fix was to delete the per-line-item conversion entirely.
+      </p>
+    </div>
+
+    <figure>
+      <div class="canvas">
+        <svg viewBox="0 0 900 480" role="img"
+             aria-label="Comparison of two pipelines for the same input of one hundred one-tetri line items. On the left, the previous design converts and rounds each line item individually: one hundred conversions, each rounding to zero cents, summing to zero dollars and losing one hundred percent of the charge. On the right, the current design sums the line items in GEL exactly with zero conversions, then converts the single subtotal once to 370370 micro-USD, rounding once at the end to 37 cents with 370 micro-USD carried forward. Nothing is lost.">
+          <defs>
+            <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+            </marker>
+          </defs>
+
+          <!-- shared input -->
+          <rect class="box-fill" x="300" y="16" width="300" height="54" rx="3"/>
+          <text class="t-box fill-ink" x="450" y="40" text-anchor="middle">100 line items × 1 tetri</text>
+          <text class="t-sub fill-mute" x="450" y="58" text-anchor="middle">identical input to both pipelines</text>
+
+          <line class="edge" x1="330" y1="70" x2="220" y2="104" marker-end="url(#a3)"/>
+          <line class="edge" x1="570" y1="70" x2="680" y2="104" marker-end="url(#a3)"/>
+
+          <!-- divider -->
+          <line x1="450" y1="96" x2="450" y2="464" stroke="var(--rule-soft)" stroke-width="1" stroke-dasharray="3 5"/>
+
+          <!-- ============ LEFT: before ============ -->
+          <text class="t-tag fill-loss" x="220" y="122" text-anchor="middle">Before — converted per line item</text>
+
+          <rect class="box-loss" x="70" y="140" width="300" height="66" rx="3"/>
+          <text class="t-box fill-loss" x="220" y="167" text-anchor="middle">convert each · round each</text>
+          <text class="t-sub fill-loss" x="220" y="186" text-anchor="middle">100 conversions · 100 roundings</text>
+
+          <line class="edge-loss" x1="220" y1="206" x2="220" y2="240" marker-end="url(#a3)"/>
+
+          <rect class="box" x="70" y="240" width="300" height="66" rx="3"/>
+          <text class="t-sub fill-soft" x="220" y="266" text-anchor="middle">0.0037 USD each → round → 0 ¢</text>
+          <text class="t-sub fill-mute" x="220" y="286" text-anchor="middle">every single item truncates to nothing</text>
+
+          <line class="edge-loss" x1="220" y1="306" x2="220" y2="340" marker-end="url(#a3)"/>
+
+          <rect class="box-loss" x="70" y="340" width="300" height="96" rx="3"/>
+          <text class="t-num fill-loss" x="220" y="378" text-anchor="middle">$0.00</text>
+          <text class="t-sub fill-loss" x="220" y="400" text-anchor="middle">100% of the charge lost</text>
+          <text class="t-sub fill-loss" x="220" y="419" text-anchor="middle">silently, with HTTP 200</text>
+
+          <!-- ============ RIGHT: after ============ -->
+          <text class="t-tag fill-dur" x="680" y="122" text-anchor="middle">Now — per-currency ledger</text>
+
+          <rect class="box-dur" x="530" y="140" width="300" height="66" rx="3"/>
+          <text class="t-box fill-dur" x="680" y="167" text-anchor="middle">sum in GEL — exact</text>
+          <text class="t-sub fill-dur" x="680" y="186" text-anchor="middle">0 conversions · integer addition</text>
+
+          <line class="edge-dur" x1="680" y1="206" x2="680" y2="240" marker-end="url(#a3)"/>
+
+          <rect class="box" x="530" y="240" width="300" height="66" rx="3"/>
+          <text class="t-sub fill-soft" x="680" y="266" text-anchor="middle">100 tetri → convert once → 370 370 µUSD</text>
+          <text class="t-sub fill-mute" x="680" y="286" text-anchor="middle">the only conversion on the whole bill</text>
+
+          <line class="edge-dur" x1="680" y1="306" x2="680" y2="340" marker-end="url(#a3)"/>
+
+          <rect class="box-dur" x="530" y="340" width="300" height="96" rx="3"/>
+          <text class="t-num fill-dur" x="680" y="378" text-anchor="middle">$0.37</text>
+          <text class="t-sub fill-dur" x="680" y="400" text-anchor="middle">rounded once, at the end</text>
+          <text class="t-sub fill-car" x="680" y="419" text-anchor="middle">+ 370 µUSD carried forward</text>
+
+          <text class="t-sub fill-mute" x="450" y="466" text-anchor="middle">same input · same rate · same currencies</text>
+        </svg>
+      </div>
+      <figcaption>
+        The difference is <b>where the rounding sits</b>. On the left it is inside
+        the loop and runs a hundred times; on the right it runs once, after the
+        only conversion on the bill. Same input, same rate — a hundred percent
+        swing in what the customer is charged.
+      </figcaption>
+    </figure>
+
+    <div class="pair">
+      <div class="note warn">
+        <h4>What made it dangerous</h4>
+        <p>
+          Nothing failed. Every request returned <code>200</code>, every line
+          item appeared on the bill, and the total was simply wrong. A loud
+          error would have been a much smaller problem.
+        </p>
+      </div>
+      <div class="note">
+        <h4>Why line items stay unconverted</h4>
+        <p>
+          The currency and amount as submitted are the permanent source of truth.
+          Same-currency addition is exact, so a subtotal of ten thousand GEL line
+          items cannot drift — only a conversion can round, and there is now at
+          most one per currency per bill.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SETTLEMENT ================= -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Settlement</span>
+      <h2>Rounding once, and carrying what is left</h2>
+    </div>
+
+    <div class="prose">
+      <p>
+        Even with the per-currency ledger, a <em>bill's</em> converted total can
+        legitimately land between two cents — and USD has no unit smaller than a
+        cent. Discarding that fraction on every invoice means a customer accruing
+        small amounts is never billed at all.
+      </p>
+      <p>
+        So the fraction is persisted against the <strong>customer</strong> and
+        applied to their next bill before rounding. The split floors rather than
+        rounding to nearest, deliberately: whatever is shaved off is carried, not
+        discarded.
+      </p>
+    </div>
+
+    <figure>
+      <div class="canvas">
+        <svg viewBox="0 0 900 400" role="img"
+             aria-label="The close-time settlement pipeline in five numbered stages. Stage one, exact per-currency subtotals of 2000 US cents and 14300 tetri. Stage two, convert once per currency via a Temporal activity. Stage three, a gross total of 72962963 micro-USD. Stage four, add the customer's carried remainder of 5186 micro-USD. Stage five, floor-divide by ten thousand micro-USD per cent, producing a chargeable total of 7296 cents or 72 dollars 96, and a carry-out of 8149 micro-USD which is written back to the customer row and applied to their next bill.">
+          <defs>
+            <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+            </marker>
+          </defs>
+
+          <!-- stage 1 -->
+          <rect class="box" x="14" y="48" width="196" height="80" rx="3"/>
+          <text class="t-tag fill-mute" x="24" y="40">1 — subtotals</text>
+          <text class="t-sub fill-ink" x="112" y="78" text-anchor="middle">USD  2 000 ¢</text>
+          <text class="t-sub fill-ink" x="112" y="98" text-anchor="middle">GEL 14 300 t</text>
+          <text class="t-sub fill-mute" x="112" y="117" text-anchor="middle">exact · unconverted</text>
+
+          <line class="edge" x1="210" y1="88" x2="248" y2="88" marker-end="url(#a4)"/>
+
+          <!-- stage 2 -->
+          <rect class="box-dur" x="248" y="48" width="196" height="80" rx="3"/>
+          <text class="t-tag fill-mute" x="258" y="40">2 — convert</text>
+          <text class="t-box fill-dur" x="346" y="76" text-anchor="middle">once per currency</text>
+          <text class="t-sub fill-dur" x="346" y="95" text-anchor="middle">Activity · GEL→USD</text>
+          <text class="t-sub fill-dur" x="346" y="114" text-anchor="middle">rate 0.37037037</text>
+
+          <line class="edge" x1="444" y1="88" x2="482" y2="88" marker-end="url(#a4)"/>
+
+          <!-- stage 3 -->
+          <rect class="box" x="482" y="48" width="180" height="80" rx="3"/>
+          <text class="t-tag fill-mute" x="492" y="40">3 — gross</text>
+          <text class="t-sub fill-ink" x="572" y="82" text-anchor="middle">72 962 963</text>
+          <text class="t-sub fill-mute" x="572" y="101" text-anchor="middle">µUSD · not yet rounded</text>
+
+          <line class="edge" x1="662" y1="88" x2="700" y2="88" marker-end="url(#a4)"/>
+
+          <!-- stage 4 -->
+          <rect class="box-carry" x="700" y="48" width="186" height="80" rx="3"/>
+          <text class="t-tag fill-mute" x="710" y="40">4 — carried in</text>
+          <text class="t-sub fill-car" x="793" y="78" text-anchor="middle">+ 5 186 µUSD</text>
+          <text class="t-sub fill-car" x="793" y="97" text-anchor="middle">from prior bills</text>
+          <text class="t-sub fill-car" x="793" y="116" text-anchor="middle">= 72 968 149</text>
+
+          <!-- down to split -->
+          <line class="edge" x1="793" y1="128" x2="793" y2="166" marker-end="url(#a4)"/>
+          <text class="t-tag fill-mute" x="806" y="152">5 — split</text>
+
+          <!-- split node -->
+          <rect class="box-fill" x="652" y="166" width="234" height="44" rx="3"/>
+          <text class="t-sub fill-ink" x="769" y="193" text-anchor="middle">floor ÷ 10 000 µUSD per cent</text>
+
+          <!-- output: chargeable -->
+          <line class="edge" x1="836" y1="210" x2="836" y2="248" marker-end="url(#a4)"/>
+          <rect class="box" x="652" y="248" width="234" height="76" rx="3"/>
+          <text class="t-num fill-ink" x="769" y="282" text-anchor="middle">$72.96</text>
+          <text class="t-sub fill-mute" x="769" y="304" text-anchor="middle">7 296 ¢ — the invoice</text>
+
+          <!-- output: carry out -->
+          <polyline class="edge-car" points="700,210 700,286 566,286" marker-end="url(#a4)"/>
+          <text class="t-sub fill-car" x="640" y="276" text-anchor="middle">remainder</text>
+
+          <rect class="box-carry" x="330" y="256" width="236" height="62" rx="3"/>
+          <text class="t-sub fill-car" x="448" y="282" text-anchor="middle">carry-out  8 149 µUSD</text>
+          <text class="t-sub fill-car" x="448" y="301" text-anchor="middle">always &lt; 1 cent</text>
+
+          <!-- back to customer row -->
+          <line class="edge-car" x1="330" y1="287" x2="232" y2="287" marker-end="url(#a4)"/>
+          <rect class="box-carry" x="14" y="256" width="218" height="62" rx="3"/>
+          <text class="t-sub fill-car" x="123" y="282" text-anchor="middle">customer row</text>
+          <text class="t-sub fill-car" x="123" y="301" text-anchor="middle">remainder_micros_usd</text>
+
+          <!-- cycle: the carried remainder re-enters at stage 4 of the next bill -->
+          <polyline class="edge-car" points="123,318 123,352 414,352" marker-end="url(#a4)"/>
+          <rect class="box-ghost" x="420" y="330" width="300" height="44" rx="3"/>
+          <text class="t-sub fill-car" x="570" y="357" text-anchor="middle">next bill for this customer → stage 4</text>
+          <text class="t-sub fill-mute" x="14" y="392">fractions accumulate across bills until they become a whole chargeable cent</text>
+        </svg>
+      </div>
+      <figcaption>
+        The close path, numbered because it genuinely is a sequence. The gold
+        loop is the mechanism that matters: the sub-cent remainder leaves the
+        bill, lands on the customer row, and comes back on the next bill.
+        Everything accrued is either billed or still carried — never dropped.
+        Stage 5's outputs are written to Postgres <b>before</b> the workflow
+        commits to being closed; committing first would let an archive that
+        exhausted its retries still release the workflow, leaving a bill closed
+        to its customer with no row in the system of record.
+      </figcaption>
+    </figure>
+
+    <div class="ledger-wrap">
+      <table>
+        <caption>Three consecutive bills, one tetri each — measured against a live instance</caption>
+        <thead>
+          <tr>
+            <th scope="col">Bill</th>
+            <th scope="col">Gross µUSD</th>
+            <th scope="col">Carried in</th>
+            <th scope="col">Charged</th>
+            <th scope="col">Carry-out</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>micro-1</td><td>3 704</td><td>0</td><td>$0.00</td><td>3 704</td>
+          </tr>
+          <tr>
+            <td>micro-2</td><td>3 704</td><td>3 704</td><td>$0.00</td><td>7 408</td>
+          </tr>
+          <tr class="crossing">
+            <td>micro-3</td><td>3 704</td><td>7 408</td><td class="hit">$0.01</td><td>1 112</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose" style="font-size:0.875rem">
+      Three bills that would each have charged nothing. On the third, the
+      accumulated fractions cross a whole cent and get billed.
+    </p>
+  </section>
+
+  <!-- ================= SHARP EDGES ================= -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Sharp edges</span>
+      <h2>Three places the obvious code is wrong</h2>
+    </div>
+
+    <div class="pair">
+      <div class="note">
+        <h4>A Query cannot run an Activity</h4>
+        <p>
+          Temporal query handlers must be side-effect free and cannot schedule
+          commands, so the workflow physically cannot convert currency while
+          serving a read. It returns exact unconverted subtotals; the API layer
+          converts them with the same rate lookup the Activity uses. That is the
+          right split anyway — the conversion is a projection, not bill state.
+        </p>
+      </div>
+      <div class="note">
+        <h4>A duplicate start is not an error</h4>
+        <p>
+          With <code>REJECT_DUPLICATE</code> set, the Go SDK returns a handle to
+          the <em>existing</em> run and <code>err == nil</code>. Taken at face
+          value, <code>POST /bills</code> would answer <code>200</code> describing
+          a bill it never created. Creation checks for an existing workflow
+          explicitly; the reuse and conflict policies remain the real guarantee.
+        </p>
+      </div>
+      <div class="note">
+        <h4>Activities run at least once</h4>
+        <p>
+          So the ones that write must tolerate running twice. Archiving is
+          <code>ON CONFLICT DO NOTHING</code>. Remainder settlement records which
+          bill last settled against the customer and replays that answer on
+          retry, rather than consuming the carried fraction a second time.
+        </p>
+      </div>
+      <div class="note">
+        <h4>There is no default fee period</h4>
+        <p>
+          <code>POST /bills</code> rejects a request with neither
+          <code>period_duration</code> nor <code>period_end</code>. A bill is
+          opened at the start of a period, and the service has no business
+          deciding whether a customer is billed weekly or quarterly — a bill
+          silently settling on a date nobody chose is a far worse failure than
+          a rejected request.
+        </p>
+      </div>
+      <div class="note">
+        <h4>One money representation, everywhere</h4>
+        <p>
+          Every customer-facing amount is minor units plus currency. There is
+          deliberately no sub-cent field beside the total: a second unit next to
+          a headline number invites comparing two figures that measure different
+          things. Sub-cent precision lives only in the settlement block, which
+          is the audit record for how the total was reached.
+        </p>
+      </div>
+      <div class="note">
+        <h4>Rates are stored in both directions</h4>
+        <p>
+          <code>USD→GEL</code> and <code>GEL→USD</code> are separate rows, never
+          derived from one another — <code>1/2.7</code> is not exactly
+          representable, so inverting on the fly would inject drift into every
+          conversion. A missing rate is an error, never a guess.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TESTING ================= -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Verification</span>
+      <h2>Four test layers, four different questions</h2>
+    </div>
+
+    <div class="prose">
+      <p>
+        Each layer uses a different Temporal test facility, because each can
+        prove something the others cannot. The in-memory environment is fast and
+        controls time, but it fakes precisely the behaviour most likely to
+        surprise you — so the integration layer runs a real server with no mocks
+        anywhere.
+      </p>
+      <p>
+        Above these sit two black-box harnesses driving the running service over
+        HTTP: <code>verify.sh</code> executes the manual test plan end to end
+        (95 assertions, including crash recovery and a deliberately broken
+        exchange rate), and <code>race.sh</code> attacks two independent
+        instances sharing one Temporal cluster and one database. Both assert
+        conservation invariants — <em>accrued equals billed plus carried</em> —
+        rather than fixed numbers, because under concurrency you cannot predict
+        the interleaving, only what must remain true across all of them.
+      </p>
+    </div>
+
+    <figure>
+      <div class="canvas">
+        <svg viewBox="0 0 900 300" role="img"
+             aria-label="Four test layers. Workflow logic tests use Temporal's TestWorkflowEnvironment with simulated time and stubbed activities. Activity tests use TestActivityEnvironment against the real Postgres database. Integration tests start a real Temporal dev server with a real worker and real activities. The replay test uses WorkflowReplayer against a recorded 39-event history to guard determinism. Below, a note that the replay test is proven non-vacuous by a companion test that replays the same history against a workflow issuing no commands and asserts it fails.">
+          <defs>
+            <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+            </marker>
+          </defs>
+
+          <rect class="box" x="14" y="40" width="204" height="130" rx="3"/>
+          <text class="t-tag fill-mute" x="116" y="30" text-anchor="middle">workflow logic</text>
+          <text class="t-box fill-ink" x="116" y="70" text-anchor="middle">TestWorkflow-</text>
+          <text class="t-box fill-ink" x="116" y="88" text-anchor="middle">Environment</text>
+          <text class="t-sub fill-mute" x="116" y="112" text-anchor="middle">simulated time</text>
+          <text class="t-sub fill-mute" x="116" y="130" text-anchor="middle">activities stubbed</text>
+          <text class="t-sub fill-mute" x="116" y="155" text-anchor="middle">a month passes in ms</text>
+
+          <rect class="box" x="240" y="40" width="204" height="130" rx="3"/>
+          <text class="t-tag fill-mute" x="342" y="30" text-anchor="middle">activities</text>
+          <text class="t-box fill-ink" x="342" y="70" text-anchor="middle">TestActivity-</text>
+          <text class="t-box fill-ink" x="342" y="88" text-anchor="middle">Environment</text>
+          <text class="t-sub fill-mute" x="342" y="112" text-anchor="middle">real Postgres</text>
+          <text class="t-sub fill-mute" x="342" y="130" text-anchor="middle">real conversions</text>
+          <text class="t-sub fill-mute" x="342" y="155" text-anchor="middle">asserts error types</text>
+
+          <rect class="box-dur" x="466" y="40" width="204" height="130" rx="3"/>
+          <text class="t-tag fill-mute" x="568" y="30" text-anchor="middle">end to end</text>
+          <text class="t-box fill-dur" x="568" y="70" text-anchor="middle">real dev server</text>
+          <text class="t-sub fill-dur" x="568" y="94" text-anchor="middle">worker · activities · DB</text>
+          <text class="t-sub fill-dur" x="568" y="112" text-anchor="middle">no mocks anywhere</text>
+          <text class="t-sub fill-dur" x="568" y="136" text-anchor="middle">update dedup · duplicate</text>
+          <text class="t-sub fill-dur" x="568" y="154" text-anchor="middle">start · durable timer</text>
+
+          <rect class="box-carry" x="692" y="40" width="194" height="130" rx="3"/>
+          <text class="t-tag fill-mute" x="789" y="30" text-anchor="middle">determinism</text>
+          <text class="t-box fill-car" x="789" y="70" text-anchor="middle">WorkflowReplayer</text>
+          <text class="t-sub fill-car" x="789" y="94" text-anchor="middle">recorded 39-event</text>
+          <text class="t-sub fill-car" x="789" y="112" text-anchor="middle">history fixture</text>
+          <text class="t-sub fill-car" x="789" y="136" text-anchor="middle">is this change safe</text>
+          <text class="t-sub fill-car" x="789" y="154" text-anchor="middle">while bills are open?</text>
+
+          <line class="edge" x1="218" y1="105" x2="234" y2="105" marker-end="url(#a5)"/>
+          <line class="edge" x1="444" y1="105" x2="460" y2="105" marker-end="url(#a5)"/>
+          <line class="edge" x1="670" y1="105" x2="686" y2="105" marker-end="url(#a5)"/>
+
+          <text class="t-sub fill-mute" x="450" y="212" text-anchor="middle">more isolated, faster  ————————————————▶  more real, slower</text>
+
+          <rect class="box-ghost" x="120" y="238" width="660" height="46" rx="3"/>
+          <text class="t-sub fill-soft" x="450" y="258" text-anchor="middle">the replay guard is proven non-vacuous: the same history replayed against a</text>
+          <text class="t-sub fill-soft" x="450" y="276" text-anchor="middle">workflow that issues no commands must fail — and a deliberate break was confirmed to trip it</text>
+        </svg>
+      </div>
+      <figcaption>
+        The layers get slower and more real from left to right. The two on the
+        right exist for failures the others structurally cannot catch: the
+        server, not the workflow, is what deduplicates a repeated Update ID, and
+        a determinism break only shows up when history is replayed.
+      </figcaption>
+    </figure>
+  </section>
+
+  <footer>
+    <span>encore run · temporal server start-dev</span>
+    <span>75 unit · 95 verify · 8 race</span>
+    <span>./scripts/demo.sh</span>
+  </footer>
+
+</div>

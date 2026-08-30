@@ -1,0 +1,31 @@
+# Temporal, so you don't have to install or run anything yourself.
+#
+#   docker compose up -d      # start it
+#   docker compose down       # stop it
+#   docker compose down -v    # stop it and wipe workflow history
+#
+# Then: encore run
+#
+# Encore provisions its own Postgres, so it is deliberately not here.
+services:
+  temporal:
+    image: temporalio/temporal:latest
+    container_name: fees-temporal
+    # The image runs as a non-root user that cannot create files in a fresh
+    # named volume, and SQLite reports that as a misleading "out of memory".
+    user: root
+    command: server start-dev --ip 0.0.0.0 --ui-port 8233 --db-filename /data/temporal.db
+    ports:
+      - "7233:7233"   # gRPC frontend — what the app connects to
+      - "8233:8233"   # web UI — http://localhost:8233
+    volumes:
+      - temporal-data:/data
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  temporal-data:

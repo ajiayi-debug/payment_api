@@ -1,0 +1,9 @@
+/encore.gen.go
+/**/encore.gen.go
+*.log
+.DS_Store
+/tmp/
+encore.gen.go
+encore.gen.cue
+/.encore
+/encore.gen
